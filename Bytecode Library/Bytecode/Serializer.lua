@@ -1,4 +1,3 @@
-local Opcode = dofile("Bytecode Library/IR/Opcode.lua")
 local InstructionType = dofile("Bytecode Library/IR/InstructionType.lua")
 local Constant = dofile("Bytecode Library/IR/Constant.lua")
 local ConstantType = Constant.ConstantType
@@ -105,7 +104,8 @@ function Serializer:SerializeLChunk(chunk, factorXor)
 
     for i = 0, ChunkStep.StepCount - 1 do
         local step = ctx.ChunkSteps[i + 1]
-        if step == ChunkStep.ParameterCount then int16(chunk.ParameterCount)
+        if step == ChunkStep.ParameterCount then
+            int16(BitCompat.bxor(chunk.ParameterCount, key))
         elseif step == ChunkStep.Constants then
             int32(#chunk.Constants)
             for _, c in ipairs(chunk.Constants) do
@@ -129,6 +129,14 @@ function Serializer:SerializeLChunk(chunk, factorXor)
         end
     end
     return bytes
+end
+
+function Serializer:ToHex(bytes)
+    local t = {}
+    for i = 1, #bytes do
+        t[i] = string.format("%02X", bytes[i])
+    end
+    return table.concat(t)
 end
 
 return Serializer
