@@ -7,6 +7,7 @@ Opcodes.Core = dofile("src/66main/Opcodes/OpCore.lua")
 Opcodes.GetTable = dofile("src/66main/Opcodes/OpGetTable.lua")
 Opcodes.SetTable = dofile("src/66main/Opcodes/OpSetTable.lua")
 Opcodes.Call = dofile("src/66main/Opcodes/OpCall.lua")
+Opcodes.Load = dofile("src/66main/Opcodes/OpLoad.lua")
 
 Opcodes.All = {}
 local function add(ns)
@@ -36,6 +37,7 @@ add(Opcodes.GetTable)
 add(Opcodes.SetTable)
 add(Opcodes.Polymorphic)
 add(Opcodes.Call)
+add(Opcodes.Load)
 
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
@@ -47,4 +49,10 @@ Opcodes.ReturnB1 = Opcodes.Core.ReturnB1
 Opcodes.ReturnB2 = Opcodes.Core.ReturnB2
 Opcodes.ReturnB3 = Opcodes.Core.ReturnB3
 Opcodes.ReturnBgt3 = Opcodes.Core.ReturnBgt3
+Opcodes.LoadK = Opcodes.Load.LoadK
+Opcodes.LoadB = Opcodes.Load.LoadB
+Opcodes.LoadBool = Opcodes.Load.LoadBool
+Opcodes.LoadBoolC = Opcodes.Load.LoadBoolC
+Opcodes.LoadNilMulti = Opcodes.Load.LoadNilMulti
+Opcodes.LoadNilSingle = Opcodes.Load.LoadNilSingle
 return Opcodes
