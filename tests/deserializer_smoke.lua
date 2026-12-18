@@ -1,0 +1,8 @@
+local Deserializer = dofile("Bytecode Library/Bytecode/Deserializer.lua")
+local d = Deserializer.new("examples/hello.luac")
+local chunk = d:DecodeFile()
+print("chunk name=", chunk.Name)
+print("params=", chunk.ParameterCount, "stack=", chunk.StackSize)
+print("instructions=", #chunk.Instructions, "constants=", #chunk.Constants, "functions=", #chunk.Functions)
+assert(#chunk.Instructions > 0, "no instructions decoded")
+print("deserializer_smoke OK under " .. _VERSION)
