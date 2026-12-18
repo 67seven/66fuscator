@@ -1,2 +1,1 @@
-local InstructionType = { ABC = 0, ABx = 1, AsBx = 2, ABCE = 3 }
-return InstructionType
+return { ABC = 0, ABx = 1, AsBx = 2, AsBxC = 3, sAxBC = 4, Data = 5 }

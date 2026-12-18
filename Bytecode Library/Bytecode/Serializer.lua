@@ -1,25 +1,26 @@
+local Opcode = dofile("Bytecode Library/IR/Opcode.lua")
+local InstructionType = dofile("Bytecode Library/IR/InstructionType.lua")
+local Constant = dofile("Bytecode Library/IR/Constant.lua")
+local ConstantType = Constant.ConstantType
+
 local Serializer = {}
 Serializer.__index = Serializer
 
-local ConstantType = { Boolean = 0, Number = 1, String = 2 }
-local InstructionType = { ABC = 0, ABx = 1, AsBx = 2, AsBxC = 3, Data = 4 }
-local ChunkStep = { ParameterCount = 0, StringTable = 1, Instructions = 2, Constants = 3, Functions = 4, LineInfo = 5, StepCount = 6 }
+local ChunkStep = { ParameterCount=0, StringTable=1, Instructions=2, Constants=3, Functions=4, LineInfo=5, StepCount=6 }
 
 function Serializer.new(context, settings, virtuals)
-    return setmetatable({ context = context, settings = settings, virtuals = virtuals }, Serializer)
+    return setmetatable({ context=context, settings=settings, virtuals=virtuals }, Serializer)
 end
 
--- Pure-Lua IEEE-754 double encoder for Lua 5.1 (no string.pack).
 local function doubleToBytes(d)
-    if d == 0 then return { 0,0,0,0,0,0,0,0 } end
+    if d == 0 then return {0,0,0,0,0,0,0,0} end
     local sign = 0
     if d < 0 then sign = 1; d = -d end
-    local mant, exp = math.frexp(d)       -- d = mant * 2^exp, mant in [0.5, 1)
-    exp = exp - 1
+    local mant, exp = math.frexp(d); exp = exp - 1
     local biased = exp + 1023
-    local frac = math.floor((mant * 2 - 1) * (2^52) + 0.5)
+    local frac = math.floor((mant * 2 - 1) * 2^52 + 0.5)
     local hi = (sign * 2^31) + (biased * 2^20) + math.floor(frac / 2^32)
-    local lo = frac % (2^32)
+    local lo = frac % 2^32
     local out = {}
     for k = 0, 3 do out[#out+1] = math.floor(lo / 2^(8*k)) % 256 end
     for k = 0, 3 do out[#out+1] = math.floor(hi / 2^(8*k)) % 256 end
@@ -30,35 +31,25 @@ function Serializer:SerializeLChunk(chunk, factorXor)
     if factorXor == nil then factorXor = true end
     local ctx = self.context
     local bytes = {}
-    local function pushByte(b)
-        if factorXor then b = b ~ ctx.PrimaryXorKey end
-        bytes[#bytes+1] = b
-    end
-    local function pushBytes(arr) for _, b in ipairs(arr) do pushByte(b) end end
+    local function pushByte(b) if factorXor then b = b ~ ctx.PrimaryXorKey end; bytes[#bytes+1] = b end
+    local function pushBytes(arr) for _,b in ipairs(arr) do pushByte(b) end end
     local function int32(i)
         if i < 0 then i = i + 2^32 end
-        pushBytes({ i % 256, math.floor(i/256)%256, math.floor(i/65536)%256, math.floor(i/16777216)%256 })
+        pushBytes({ i%256, math.floor(i/256)%256, math.floor(i/65536)%256, math.floor(i/16777216)%256 })
     end
     local function int16(i)
         if i < 0 then i = i + 65536 end
-        pushBytes({ i % 256, math.floor(i/256) % 256 })
+        pushBytes({ i%256, math.floor(i/256)%256 })
     end
-    local function writeU24(u24)
-        for k = 0, 2 do pushByte(math.floor(u24 / 2^(8*k)) % 256) end
-    end
+    local function writeU24(u24) for k=0,2 do pushByte(math.floor(u24/2^(8*k))%256) end end
     local function writeULEB128(v)
-        repeat
-            local b = v % 128
-            v = math.floor(v / 128)
-            if v ~= 0 then b = b + 128 end
-            pushByte(b)
-        until v == 0
+        repeat local b = v%128; v = math.floor(v/128); if v ~= 0 then b = b+128 end; pushByte(b) until v == 0
     end
     local function writeString(s)
         local sb = {}
-        for k = 1, #s do sb[k] = string.byte(s, k) end
+        for k=1,#s do sb[k] = string.byte(s, k) end
         int32(#sb)
-        for _, b in ipairs(sb) do if factorXor then b = b ~ ctx.PrimaryXorKey end; bytes[#bytes+1] = b end
+        for _,b in ipairs(sb) do if factorXor then b = b ~ ctx.PrimaryXorKey end; bytes[#bytes+1] = b end
     end
 
     chunk:UpdateMappings()
@@ -77,7 +68,6 @@ function Serializer:SerializeLChunk(chunk, factorXor)
             end
             if cData.NopAfterMutate then opCode = 1 end
         end
-
         if inst.HasObfuscation then
             local t = inst.ObfuscationType
             if t == "ShuffleAB" then inst.B, inst.A = inst.A, inst.B
@@ -87,7 +77,6 @@ function Serializer:SerializeLChunk(chunk, factorXor)
             elseif t == "ShuffleBC" then inst.C, inst.B = inst.B, inst.C
             end
         end
-
         local it = inst.InstructionType
         pushByte(it * 2)
         writeULEB128(opCode)
@@ -102,8 +91,7 @@ function Serializer:SerializeLChunk(chunk, factorXor)
 
     for i = 0, ChunkStep.StepCount - 1 do
         local step = ctx.ChunkSteps[i + 1]
-        if step == ChunkStep.ParameterCount then
-            int16(chunk.ParameterCount)
+        if step == ChunkStep.ParameterCount then int16(chunk.ParameterCount)
         elseif step == ChunkStep.Constants then
             int32(#chunk.Constants)
             for _, c in ipairs(chunk.Constants) do

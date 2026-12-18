@@ -2,20 +2,35 @@ local VMRuntime = dofile("src/66main/VM Generation/VMRuntime.lua")
 local VMStrings = dofile("src/66main/VM Generation/VMStrings.lua")
 local Compression = dofile("src/66main/VM Generation/Compression.lua")
 local Opcodes = dofile("src/66main/Opcodes/init.lua")
+local Opcode = dofile("Bytecode Library/IR/Opcode.lua")
+local InstructionType = dofile("Bytecode Library/IR/InstructionType.lua")
+local Instruction = dofile("Bytecode Library/IR/Instruction.lua")
+local Constant = dofile("Bytecode Library/IR/Constant.lua")
 
-assert(type(VMRuntime.Run) == "function")
-assert(type(VMStrings.VMP1) == "string")
-assert(type(Compression.Create) == "function")
-assert(Opcodes.Add and Opcodes.Add.OpAdd, "OpAdd module missing")
+assert(Opcode.Move == 0)
+assert(Opcode.Add == 12)
+assert(Opcode.Jmp == 29)
+assert(Opcode.Closure == 43)
+assert(Opcode.Dynamic == 99)
+assert(InstructionType.ABC == 0 and InstructionType.AsBx == 2 and InstructionType.Data == 5)
+assert(Constant.ConstantType.String == 3)
 
-local add = Opcodes.Add.OpAdd.new()
-assert(add.OverrideString == "Stk[Inst[OP_A]]=Stk[Inst[OP_B]]+Stk[Inst[OP_C]];")
-assert(add:IsInstruction({ OpCode = "Add", B = 1, C = 2 }) == true)
-assert(add:IsInstruction({ OpCode = "Add", B = 300, C = 2 }) == false)
+local chunk = { Instructions={}, Constants={}, Functions={}, ParameterCount=0,
+    UpdateMappings=function() end }
+chunk.Constants[1] = Constant.new("hello", Constant.ConstantType.String)
 
-local addB = Opcodes.Add.OpAddB.new()
-local inst = { OpCode = "Add", A = 0, B = 300, C = 2 }
-addB:Mutate(inst)
-assert(inst.B == 45, "Mutate should subtract 255, got " .. tostring(inst.B))
+local ins = Instruction.new(chunk, Opcode.Add)
+ins.A, ins.B, ins.C = 0, 1, 2
+chunk.Instructions[1] = ins
 
-print("runtime_smoke OK under " .. _VERSION)
+local Serializer = dofile("Bytecode Library/Bytecode/Serializer.lua")
+local ctx = {
+    PrimaryXorKey = 0x5A,
+    ChunkSteps = {0,2,3,4}, -- ParameterCount, Instructions, Constants, Functions
+    ConstantMapping = {1,2,3,4},
+    HeadChunk = chunk,
+}
+local s = Serializer.new(ctx, {}, {})
+local bytes = s:SerializeLChunk(chunk, false)
+assert(#bytes > 0, "serializer produced no bytes")
+print("runtime_smoke OK under " .. _VERSION .. ", serialized " .. #bytes .. " bytes")

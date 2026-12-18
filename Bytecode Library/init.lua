@@ -1,14 +1,14 @@
-local base = ...
+local base = "Bytecode Library"
 return {
     IR = {
-        Chunk = require(base .. ".IR.Chunk"),
-        Instruction = require(base .. ".IR.Instruction"),
-        Opcode = require(base .. ".IR.Opcode"),
-        InstructionType = require(base .. ".IR.InstructionType"),
-        Constant = require(base .. ".IR.Constant"),
+        Chunk = dofile(base .. "/IR/Chunk.lua"),
+        Instruction = dofile(base .. "/IR/Instruction.lua"),
+        Opcode = dofile(base .. "/IR/Opcode.lua"),
+        InstructionType = dofile(base .. "/IR/InstructionType.lua"),
+        Constant = dofile(base .. "/IR/Constant.lua"),
     },
     Bytecode = {
-        Serializer = require(base .. ".Bytecode.Serializer"),
-        Deserializer = require(base .. ".Bytecode.Deserializer"),
+        Serializer = dofile(base .. "/Bytecode/Serializer.lua"),
+        Deserializer = dofile(base .. "/Bytecode/Deserializer.lua"),
     },
 }
