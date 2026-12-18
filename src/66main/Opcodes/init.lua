@@ -6,22 +6,24 @@ Opcodes.Push = dofile("src/66main/Opcodes/OpPush.lua")
 Opcodes.Core = dofile("src/66main/Opcodes/OpCore.lua")
 Opcodes.GetTable = dofile("src/66main/Opcodes/OpGetTable.lua")
 Opcodes.SetTable = dofile("src/66main/Opcodes/OpSetTable.lua")
+Opcodes.Call = dofile("src/66main/Opcodes/OpCall.lua")
 
--- Flatten everything into All[]
 Opcodes.All = {}
 local function add(ns)
     if type(ns) == "table" then
-        for _, v in pairs(ns) do
-            if type(v) == "table" and v.new then
-                table.insert(Opcodes.All, v)
-            elseif type(v) == "table" then
-                add(v)  -- nested namespace like Return = { ReturnBgt3, ReturnB2, ... }
+        if ns.new then
+            table.insert(Opcodes.All, ns)
+        else
+            for _, v in pairs(ns) do
+                if type(v) == "table" then
+                    if v.new then table.insert(Opcodes.All, v)
+                    else add(v) end
+                end
             end
         end
     end
 end
 
--- Add non-namespace singleton classes
 table.insert(Opcodes.All, Opcodes.Core.Move)
 table.insert(Opcodes.All, Opcodes.Core.MoveList)
 table.insert(Opcodes.All, Opcodes.Core.GetGlobal)
@@ -33,8 +35,8 @@ add(Opcodes.Push)
 add(Opcodes.GetTable)
 add(Opcodes.SetTable)
 add(Opcodes.Polymorphic)
+add(Opcodes.Call)
 
--- Common shortcuts
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
 Opcodes.GetGlobal = Opcodes.Core.GetGlobal
@@ -45,5 +47,4 @@ Opcodes.ReturnB1 = Opcodes.Core.ReturnB1
 Opcodes.ReturnB2 = Opcodes.Core.ReturnB2
 Opcodes.ReturnB3 = Opcodes.Core.ReturnB3
 Opcodes.ReturnBgt3 = Opcodes.Core.ReturnBgt3
-
 return Opcodes
