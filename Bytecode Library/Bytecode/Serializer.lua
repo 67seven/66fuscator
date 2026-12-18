@@ -2,6 +2,7 @@ local Opcode = dofile("Bytecode Library/IR/Opcode.lua")
 local InstructionType = dofile("Bytecode Library/IR/InstructionType.lua")
 local Constant = dofile("Bytecode Library/IR/Constant.lua")
 local ConstantType = Constant.ConstantType
+local BitCompat = dofile("src/66main/BitCompat.lua")
 
 local Serializer = {}
 Serializer.__index = Serializer
@@ -31,7 +32,12 @@ function Serializer:SerializeLChunk(chunk, factorXor)
     if factorXor == nil then factorXor = true end
     local ctx = self.context
     local bytes = {}
-    local function pushByte(b) if factorXor then b = b ~ ctx.PrimaryXorKey end; bytes[#bytes+1] = b end
+    local key = ctx.PrimaryXorKey
+
+    local function pushByte(b)
+        if factorXor then b = BitCompat.bxor(b, key) end
+        bytes[#bytes+1] = b
+    end
     local function pushBytes(arr) for _,b in ipairs(arr) do pushByte(b) end end
     local function int32(i)
         if i < 0 then i = i + 2^32 end
@@ -43,13 +49,21 @@ function Serializer:SerializeLChunk(chunk, factorXor)
     end
     local function writeU24(u24) for k=0,2 do pushByte(math.floor(u24/2^(8*k))%256) end end
     local function writeULEB128(v)
-        repeat local b = v%128; v = math.floor(v/128); if v ~= 0 then b = b+128 end; pushByte(b) until v == 0
+        repeat
+            local b = v % 128
+            v = math.floor(v / 128)
+            if v ~= 0 then b = b + 128 end
+            pushByte(b)
+        until v == 0
     end
     local function writeString(s)
         local sb = {}
         for k=1,#s do sb[k] = string.byte(s, k) end
         int32(#sb)
-        for _,b in ipairs(sb) do if factorXor then b = b ~ ctx.PrimaryXorKey end; bytes[#bytes+1] = b end
+        for _,b in ipairs(sb) do
+            if factorXor then b = BitCompat.bxor(b, key) end
+            bytes[#bytes+1] = b
+        end
     end
 
     chunk:UpdateMappings()
