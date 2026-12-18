@@ -1,10 +1,5 @@
 local Opcodes = dofile("src/66main/Opcodes/init.lua")
 local R = Opcodes.Core.Return
-local R_B0   = Opcodes.Core.ReturnB0
-local R_B1   = Opcodes.Core.ReturnB1
-local R_B2   = Opcodes.Core.ReturnB2
-local R_B3   = Opcodes.Core.ReturnB3
-local R_Bgt3 = Opcodes.Core.ReturnBgt3
 
 local m = Opcodes.Move.new()
 assert(m.OverrideString == "Stk[Inst[OP_A]]=Stk[Inst[OP_B]];")
@@ -22,11 +17,11 @@ sg:Mutate(inst)
 assert(inst.B == 4)
 
 local cases = {
-    {B = 0, cls = R_B0},
-    {B = 1, cls = R_B1},
-    {B = 2, cls = R_B2},
-    {B = 3, cls = R_B3},
-    {B = 7, cls = R_Bgt3},
+    {B = 0, cls = Opcodes.Core.ReturnB0},
+    {B = 1, cls = Opcodes.Core.ReturnB1},
+    {B = 2, cls = Opcodes.Core.ReturnB2},
+    {B = 3, cls = Opcodes.Core.ReturnB3},
+    {B = 7, cls = Opcodes.Core.ReturnBgt3},
 }
 for _, c in ipairs(cases) do
     local matched = 0
@@ -39,7 +34,7 @@ for _, c in ipairs(cases) do
     assert(matched == 1, "B=" .. c.B .. " matched " .. matched .. " variants")
 end
 
-local r = R_Bgt3.new()
+local r = Opcodes.Core.ReturnBgt3.new()
 inst = { OpCode = "Return", B = 7 }
 r:Mutate(inst)
 assert(inst.B == 5)
@@ -49,6 +44,7 @@ inst = { OpCode = "MoveList", B = 10 }
 ml:Mutate(inst)
 assert(inst.B == 11)
 
+-- namespace access for GetTable
 local gt = Opcodes.GetTable.GetTable.new()
 assert(gt:IsInstruction({ OpCode = "GetTable", C = 100 }))
 assert(not gt:IsInstruction({ OpCode = "GetTable", C = 300 }))
