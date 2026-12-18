@@ -1,13 +1,18 @@
--- Lua 5.1 port target for geniussolution.Bytecode_Library.Bytecode.Deserializer
 local Deserializer = {}
 Deserializer.__index = Deserializer
 
 function Deserializer.new(bytecode)
-    return setmetatable({ bytecode = bytecode }, Deserializer)
+    return setmetatable({ bytecode = bytecode, Pos = 1 }, Deserializer)
+end
+
+function Deserializer:ReadByte()
+    local b = string.byte(self.bytecode, self.Pos)
+    self.Pos = self.Pos + 1
+    return b or 0
 end
 
 function Deserializer:DecodeFile()
-    -- TODO: port from Deserializer.cs once provided
+    -- Placeholder; will be replaced by the gBits*/gLEB128 logic in VMStrings.VMP1
     return { Instructions = {}, Constants = {}, Functions = {} }
 end
 
