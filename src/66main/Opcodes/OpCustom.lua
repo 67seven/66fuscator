@@ -32,13 +32,13 @@ local GetInstruction = makeClass("GetInstruction", "Stk[Inst[OP_A]]=Instr[InstrP
 local PushXorKey = makeClass("PushXorKey", "", function(i) return i.OpCode == "PushXorKey" end)
 
 local FuncDecl1 = makeClass("FuncDecl1",
-    "local CurrentInst = Inst Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
+    "local CurrentInst = Inst; Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
     function(i) return i.OpCode == "FuncDecl1" end)
 local FuncDecl2 = makeClass("FuncDecl2",
-    "local CurrentInst = Inst Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
+    "local CurrentInst = Inst; Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
     function(i) return i.OpCode == "FuncDecl2" end)
 local FuncDecl3 = makeClass("FuncDecl3",
-    "local CurrentInst = Inst Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
+    "local CurrentInst = Inst; Stk[Inst[OP_A]]=function() return CurrentInst[OP_A] end;",
     function(i) return i.OpCode == "FuncDecl3" end)
 
 local LoadConstList = makeClass("LoadConstList",
@@ -48,14 +48,14 @@ local LoadConstList = makeClass("LoadConstList",
 local Replay = makeClass("Replay",
     "if Inst[OP_A] ~= 0 then InstrPoint = InstrPoint + Inst[OP_B]; Inst[OP_B] = 0; end;",
     function(i) return i.OpCode == "Replay" end)
-local ReplayJmp = makeClass("ReplayJmp",
-    [[
+
+local ReplayJmp = makeClass("ReplayJmp", [=[
 if Inst[OP_A] == 0 then
     InstrPoint = InstrPoint + Inst[OP_B];
     local instrPointer = Inst[InstrPoint + Inst[OP_C]];
     instrPointer[OP_A] = 1;
     Inst[OP_A] = 1;
-end]],
+end]=],
     function(i) return i.OpCode == "ReplayJmp" end)
 
 local UnpackTable = makeClass("UnpackTable", "return Unpack(Stk[Inst[OP_A]]);",
