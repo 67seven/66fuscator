@@ -5,9 +5,7 @@ local Closure = setmetatable({}, { __index = VOpcode })
 Closure.__index = Closure
 function Closure.new()
     local self = VOpcode.new()
-    -- OverrideString has a placeholder for OP_MOVE VIndex; the emitter must
-    -- call GetObfuscated after VIndex assignment with context.InstructionMapping populated.
-    self.OverrideString = [[
+    self.OverrideString = [=[
 local NewProto=Proto[Inst[OP_B]];
 local uvlist = {};
 local C = Inst[OP_C];
@@ -24,9 +22,10 @@ for i = 1, C, 1 do
     end;
     Lupvals[(#Lupvals) + 1] = uvlist;
 end;
-Stk[Inst[OP_A]] = Wrap(NewProto, uvlist);]]
+Stk[Inst[OP_A]] = Wrap(NewProto, uvlist);]=]
     return setmetatable(self, Closure)
 end
+Closure.OpName = "Closure"
 function Closure:IsInstruction(i)
     if i.Junk then return false end
     local chunk = i.Chunk
@@ -46,6 +45,7 @@ function Closure:Mutate(i)
     local chunk = i.Chunk
     local proto = chunk and chunk.Functions and chunk.Functions[i.B + 1]
     i.C = proto and proto.UpvalueCount or 0
+    i.B = i.B + 1  -- 0-based -> 1-based Proto index
 end
 
 local ClosureNU = setmetatable({}, { __index = VOpcode })
@@ -55,6 +55,7 @@ function ClosureNU.new()
     self.OverrideString = "Stk[Inst[OP_A]]=Wrap(Proto[Inst[OP_B]],nil);"
     return setmetatable(self, ClosureNU)
 end
+ClosureNU.OpName = "ClosureNU"
 function ClosureNU:IsInstruction(i)
     if i.Junk then return false end
     local chunk = i.Chunk
@@ -62,5 +63,8 @@ function ClosureNU:IsInstruction(i)
     return i.OpCode == "Closure" and (not proto or proto.UpvalueCount == 0)
 end
 function ClosureNU:GetObfuscated(ctx) return self.OverrideString end
+function ClosureNU:Mutate(i)
+    i.B = i.B + 1
+end
 
 return { Closure = Closure, ClosureNU = ClosureNU, All = { Closure, ClosureNU } }
