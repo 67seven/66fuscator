@@ -127,7 +127,17 @@ for i = 1, constCount do
     if ctype == 1 then decodedConst[i] = (gBits8() ~= 0)
     elseif ctype == 2 then
         local lo, hi = gBits32(), gBits32()
-        decodedConst[i] = lo + hi * 2^32
+        local sign = (hi >= 2^31) and -1 or 1
+        if sign < 0 then hi = hi - 2^31 end
+        local exp = math.floor(hi / 2^20)
+        local frac = (hi % 2^20) * 2^32 + lo
+        if exp == 0 then
+            decodedConst[i] = sign * frac * 2^(-1022)
+        elseif exp == 2047 then
+            decodedConst[i] = (frac == 0) and (sign * (1/0)) or (0/0)
+        else
+            decodedConst[i] = sign * (1 + frac / 2^52) * 2^(exp - 1023)
+        end
     elseif ctype == 3 then
         local tamper = gBits8()
         if tamper == 1 then decodedConst[i] = {}
@@ -167,6 +177,7 @@ return function(Chunk, Env, GetFEnv, Unpack, Select, Instr, Const, Proto, Params
     local Top = -1
     local Args, PCount, Vararg, Varargsz, Lupvals = {}, 0, {}, 0, {}
     local Inst, Enum
+    local Abs = math.abs
     local function _R(...) return {...}, Select('#', ...) end
     while InstrPoint <= #Instr do
         Inst = Instr[InstrPoint]

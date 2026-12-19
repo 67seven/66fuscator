@@ -1,4 +1,3 @@
--- Hardened Lua 5.1 luac deserializer
 local Opcode = dofile("Bytecode Library/IR/Opcode.lua")
 local InstructionType = dofile("Bytecode Library/IR/InstructionType.lua")
 local Constant = dofile("Bytecode Library/IR/Constant.lua")
@@ -27,16 +26,20 @@ local STD_LUA51_OPCODE = {
     [33]="TForLoop",[34]="SetList",[35]="Close",[36]="Closure",[37]="VarArg",
 }
 
+local STD_LUA51_TYPE = {
+    [0]="ABC",[1]="ABx",[2]="ABC",[3]="ABC",[4]="ABC",[5]="ABx",[6]="ABC",[7]="ABx",
+    [8]="ABC",[9]="ABC",[10]="ABC",[11]="ABC",[12]="ABC",[13]="ABC",[14]="ABC",[15]="ABC",
+    [16]="ABC",[17]="ABC",[18]="ABC",[19]="ABC",[20]="ABC",[21]="ABC",
+    [22]="AsBx",[23]="ABC",[24]="ABC",[25]="ABC",[26]="ABC",[27]="ABC",
+    [28]="ABC",[29]="ABC",[30]="ABC",[31]="AsBx",[32]="AsBx",
+    [33]="ABC",[34]="ABC",[35]="ABC",[36]="ABx",[37]="ABC",
+}
+
 function Deserializer.new(input)
     local data
     if type(input) == "string" then
         local f = io.open(input, "rb")
-        if f then
-            data = f:read("*a")
-            f:close()
-        else
-            data = input
-        end
+        if f then data = f:read("*a"); f:close() else data = input end
     else
         error("Deserializer expects a path or byte string")
     end
@@ -103,15 +106,6 @@ function Deserializer:ReadString()
     return s:sub(1, count - 1)
 end
 
-local Mappings
-local function mappings()
-    if not Mappings then
-        local Ins = dofile("Bytecode Library/IR/Instruction.lua")
-        Mappings = Ins.Mappings
-    end
-    return Mappings
-end
-
 function Deserializer:DecodeInstruction(chunk, index)
     local code = self:ReadInt32()
     local opnum = code % 64
@@ -120,16 +114,22 @@ function Deserializer:DecodeInstruction(chunk, index)
     ins.OpCodeNum = opnum
     ins.Data = code
     ins.A = math.floor(code / 2^6) % 256
-    local m = mappings()[opnum]
-    if m == InstructionType.ABC then
+
+    local tn = STD_LUA51_TYPE[opnum] or "ABC"
+    if tn == "ABC" then
         ins.B = math.floor(code / 2^23) % 512
         ins.C = math.floor(code / 2^14) % 512
-    elseif m == InstructionType.ABx then
-        ins.B = math.floor(code / 2^14) % 262144; ins.C = -1
-    elseif m == InstructionType.AsBx then
-        ins.B = (math.floor(code / 2^14) % 262144) - 131071; ins.C = -1
+    elseif tn == "ABx" then
+        ins.B = math.floor(code / 2^14) % 262144
+        ins.C = -1
+    elseif tn == "AsBx" then
+        ins.B = (math.floor(code / 2^14) % 262144) - 131071
+        ins.C = -1
     end
-    if opnum == Opcode.SetList and ins.C == 0 then self.expectingSetlistData = true end
+
+    if opnum == 34 and ins.C == 0 then  -- standard SetList
+        self.expectingSetlistData = true
+    end
     return ins
 end
 
@@ -192,7 +192,7 @@ end
 
 function Deserializer:DecodeFile()
     local header = self:Read(4)
-    if header ~= "\27Lua" then error("Invalid luac file: " .. string.format("%q", header)) end
+    if header ~= "\27Lua" then error("Invalid luac file") end
     if self:ReadByte() ~= 0x51 then error("Only Lua 5.1 is supported") end
     self:ReadByte()
     self.bigEndian = self:ReadByte() == 0
