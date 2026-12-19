@@ -11,6 +11,7 @@ Opcodes.Load = dofile("src/66main/Opcodes/OpLoad.lua")
 Opcodes.Jmp = dofile("src/66main/Opcodes/OpJmp.lua")
 Opcodes.TForLoop = dofile("src/66main/Opcodes/OpTForLoop.lua")
 Opcodes.Lt = dofile("src/66main/Opcodes/OpLt.lua")
+Opcodes.Arith = dofile("src/66main/Opcodes/OpArith.lua")
 
 Opcodes.All = {}
 local function add(ns)
@@ -44,6 +45,7 @@ add(Opcodes.Load)
 add(Opcodes.Jmp)
 add(Opcodes.TForLoop)
 add(Opcodes.Lt)
+add(Opcodes.Arith)
 
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
