@@ -25,7 +25,7 @@ local PrepStack = makeClass("PrepStack", "Stk = {}", "PrepStack")
 local PrepTop = makeClass("PrepTop", "Top = -1", "PrepTop")
 local PrepVararg = makeClass("PrepVararg", "Vararg = {}", "PrepVararg")
 local PrepVarargSize = makeClass("PrepVarargSize", "Varargsz = PCount - Params + 1", "PrepVarargSize")
-local PrepLupvals = makeClass("PrepLupvals", "Lupvals = {}", "PrepLUpvals")
+local PrepLupvals = makeClass("PrepLUpvals", "Lupvals = {}", "PrepLUpvals")
 local PrepStackArgs = makeClass("PrepStackArgs", [[
 for Idx = 0, PCount do
     if (Idx >= Params) then
