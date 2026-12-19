@@ -16,6 +16,17 @@ local DISK_CONST_MAP = {
     [4] = ConstantType.String,
 }
 
+local STD_LUA51_OPCODE = {
+    [0]="Move",[1]="LoadConst",[2]="LoadBool",[3]="LoadNil",
+    [4]="GetUpval",[5]="GetGlobal",[6]="GetTable",[7]="SetGlobal",
+    [8]="SetUpval",[9]="SetTable",[10]="NewTable",[11]="Self",
+    [12]="Add",[13]="Sub",[14]="Mul",[15]="Div",[16]="Mod",[17]="Pow",
+    [18]="Unm",[19]="Not",[20]="Len",[21]="Concat",
+    [22]="Jmp",[23]="Eq",[24]="Lt",[25]="Le",[26]="Test",[27]="TestSet",
+    [28]="Call",[29]="TailCall",[30]="Return",[31]="ForLoop",[32]="ForPrep",
+    [33]="TForLoop",[34]="SetList",[35]="Close",[36]="Closure",[37]="VarArg",
+}
+
 function Deserializer.new(input)
     local data
     if type(input) == "string" then
@@ -104,7 +115,9 @@ end
 function Deserializer:DecodeInstruction(chunk, index)
     local code = self:ReadInt32()
     local opnum = code % 64
-    local ins = Instruction.new(chunk, opnum)
+    local opname = STD_LUA51_OPCODE[opnum] or opnum
+    local ins = Instruction.new(chunk, opname)
+    ins.OpCodeNum = opnum
     ins.Data = code
     ins.A = math.floor(code / 2^6) % 256
     local m = mappings()[opnum]
