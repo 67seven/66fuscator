@@ -1,54 +1,41 @@
 local VOpcode = dofile("src/66main/VOpcode.lua")
 
-local OpAdd = setmetatable({}, { __index = VOpcode })
-OpAdd.__index = OpAdd
-function OpAdd.new()
-    local self = VOpcode.new()
-    self.OverrideString = "Stk[Inst[OP_A]]=Stk[Inst[OP_B]]+Stk[Inst[OP_C]];"
-    return setmetatable(self, OpAdd)
+local function makeClass(name, override, matchOp, mutateFn)
+    local cls = setmetatable({}, { __index = VOpcode })
+    cls.__index = cls
+    function cls.new()
+        local self = VOpcode.new()
+        self.OverrideString = override
+        return setmetatable(self, cls)
+    end
+    function cls:IsInstruction(i) return matchOp(i) end
+    function cls:GetObfuscated(ctx) return self.OverrideString end
+    if mutateFn then
+        function cls:Mutate(i) mutateFn(i) end
+    end
+    cls.OpName = name
+    return cls
 end
-function OpAdd:IsInstruction(i)
-    return i.OpCode == "Add" and i.B <= 255 and i.C <= 255
-end
-function OpAdd:GetObfuscated(ctx) return self.OverrideString end
 
-local OpAddB = setmetatable({}, { __index = VOpcode })
-OpAddB.__index = OpAddB
-function OpAddB.new()
-    local self = VOpcode.new()
-    self.OverrideString = "Stk[Inst[OP_A]]=Const[Inst[OP_B]]+Stk[Inst[OP_C]];"
-    return setmetatable(self, OpAddB)
-end
-function OpAddB:IsInstruction(i)
-    return i.OpCode == "Add" and i.B > 255 and i.C <= 255
-end
-function OpAddB:GetObfuscated(ctx) return self.OverrideString end
-function OpAddB:Mutate(i) i.B = i.B - 255 end
+local Add = makeClass("Add",
+    "Stk[Inst[OP_A]]=Stk[Inst[OP_B]]+Stk[Inst[OP_C]];",
+    function(i) return i.OpCode == "Add" and i.B <= 255 and i.C <= 255 end)
 
-local OpAddC = setmetatable({}, { __index = VOpcode })
-OpAddC.__index = OpAddC
-function OpAddC.new()
-    local self = VOpcode.new()
-    self.OverrideString = "Stk[Inst[OP_A]]=Stk[Inst[OP_B]]+Const[Inst[OP_C]];"
-    return setmetatable(self, OpAddC)
-end
-function OpAddC:IsInstruction(i)
-    return i.OpCode == "Add" and i.B <= 255 and i.C > 255
-end
-function OpAddC:GetObfuscated(ctx) return self.OverrideString end
-function OpAddC:Mutate(i) i.C = i.C - 255 end
+local AddB = makeClass("AddB",
+    "Stk[Inst[OP_A]]=Const[Inst[OP_B]]+Stk[Inst[OP_C]];",
+    function(i) return i.OpCode == "Add" and i.B > 255 and i.C <= 255 end,
+    function(i) i.B = i.B - 255 end)
 
-local OpAddBC = setmetatable({}, { __index = VOpcode })
-OpAddBC.__index = OpAddBC
-function OpAddBC.new()
-    local self = VOpcode.new()
-    self.OverrideString = "Stk[Inst[OP_A]]=Const[Inst[OP_B]]+Const[Inst[OP_C]];"
-    return setmetatable(self, OpAddBC)
-end
-function OpAddBC:IsInstruction(i)
-    return i.OpCode == "Add" and i.B > 255 and i.C > 255
-end
-function OpAddBC:GetObfuscated(ctx) return self.OverrideString end
-function OpAddBC:Mutate(i) i.B = i.B - 255; i.C = i.C - 255 end
+local AddC = makeClass("AddC",
+    "Stk[Inst[OP_A]]=Stk[Inst[OP_B]]+Const[Inst[OP_C]];",
+    function(i) return i.OpCode == "Add" and i.B <= 255 and i.C > 255 end,
+    function(i) i.C = i.C - 255 end)
 
-return { OpAdd = OpAdd, OpAddB = OpAddB, OpAddC = OpAddC, OpAddBC = OpAddBC }
+local AddBC = makeClass("AddBC",
+    "Stk[Inst[OP_A]]=Const[Inst[OP_B]]+Const[Inst[OP_C]];",
+    function(i) return i.OpCode == "Add" and i.B > 255 and i.C > 255 end,
+    function(i) i.B = i.B - 255; i.C = i.C - 255 end)
+
+return { OpAdd = Add, OpAddB = AddB, OpAddC = AddC, OpAddBC = AddBC,
+         Add = { Add, AddB, AddC, AddBC },
+         All = { Add, AddB, AddC, AddBC } }
