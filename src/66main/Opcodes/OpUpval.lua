@@ -7,6 +7,7 @@ function GetUpval.new()
     self.OverrideString = "local UV = Upvalues[Inst[OP_B]];Stk[Inst[OP_A]]=UV[1][UV[2]];"
     return setmetatable(self, GetUpval)
 end
+GetUpval.OpName = "GetUpval"
 function GetUpval:IsInstruction(i) return i.OpCode == "GetUpval" end
 function GetUpval:GetObfuscated(ctx) return self.OverrideString end
 
@@ -17,6 +18,7 @@ function SetUpval.new()
     self.OverrideString = "local UV = Upvalues[Inst[OP_B]];UV[1][UV[2]]=Stk[Inst[OP_A]];"
     return setmetatable(self, SetUpval)
 end
+SetUpval.OpName = "SetUpval"
 function SetUpval:IsInstruction(i) return i.OpCode == "SetUpval" end
 function SetUpval:GetObfuscated(ctx) return self.OverrideString end
 

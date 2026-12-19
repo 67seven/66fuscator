@@ -13,10 +13,7 @@ for i = 1, C, 1 do
     InstrPoint = InstrPoint + 1;
     local pseudo = Instr[InstrPoint];
     if pseudo[OP_ENUM] == OP_MOVE then
-        uvlist[i - 1] = {
-            Stk,
-            pseudo[OP_B]
-        };
+        uvlist[i - 1] = { Stk, pseudo[OP_B] };
     else
         uvlist[i - 1] = Upvalues[pseudo[OP_B]]
     end;
@@ -45,7 +42,7 @@ function Closure:Mutate(i)
     local chunk = i.Chunk
     local proto = chunk and chunk.Functions and chunk.Functions[i.B + 1]
     i.C = proto and proto.UpvalueCount or 0
-    i.B = i.B + 1  -- 0-based -> 1-based Proto index
+    i.B = i.B + 1
 end
 
 local ClosureNU = setmetatable({}, { __index = VOpcode })
