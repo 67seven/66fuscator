@@ -54,6 +54,7 @@ add(Opcodes.Unary); add(Opcodes.Table); add(Opcodes.Upval); add(Opcodes.VarArg)
 add(Opcodes.Closure); add(Opcodes.TailCall); add(Opcodes.Close); add(Opcodes.Custom)
 add(Opcodes.Reverse)
 
+-- Convenience shortcuts for older test files
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
 Opcodes.GetGlobal = Opcodes.Core.GetGlobal
@@ -70,4 +71,9 @@ Opcodes.LoadBool = Opcodes.Load.LoadBool
 Opcodes.LoadBoolC = Opcodes.Load.LoadBoolC
 Opcodes.LoadNilMulti = Opcodes.Load.LoadNilMulti
 Opcodes.LoadNilSingle = Opcodes.Load.LoadNilSingle
+
+-- Flatten Prep and Push classes at top level (for prep_smoke.lua etc.)
+for k, v in pairs(Opcodes.Prep) do Opcodes[k] = v end
+for k, v in pairs(Opcodes.Push) do Opcodes[k] = v end
+
 return Opcodes
