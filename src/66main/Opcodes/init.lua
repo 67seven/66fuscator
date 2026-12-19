@@ -12,12 +12,14 @@ Opcodes.Jmp = dofile("src/66main/Opcodes/OpJmp.lua")
 Opcodes.TForLoop = dofile("src/66main/Opcodes/OpTForLoop.lua")
 Opcodes.Lt = dofile("src/66main/Opcodes/OpLt.lua")
 Opcodes.Arith = dofile("src/66main/Opcodes/OpArith.lua")
+Opcodes.Eq = dofile("src/66main/Opcodes/OpEq.lua")
+Opcodes.Test = dofile("src/66main/Opcodes/OpTest.lua")
+Opcodes.For = dofile("src/66main/Opcodes/OpFor.lua")
 
 Opcodes.All = {}
 local function add(ns)
     if type(ns) == "table" then
-        if ns.new then
-            table.insert(Opcodes.All, ns)
+        if ns.new then table.insert(Opcodes.All, ns)
         else
             for _, v in pairs(ns) do
                 if type(v) == "table" then
@@ -46,6 +48,9 @@ add(Opcodes.Jmp)
 add(Opcodes.TForLoop)
 add(Opcodes.Lt)
 add(Opcodes.Arith)
+add(Opcodes.Eq)
+add(Opcodes.Test)
+add(Opcodes.For)
 
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
