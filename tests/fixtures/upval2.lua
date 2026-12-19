@@ -1,0 +1,6 @@
+local count = 0
+local function inc()
+    count = count + 1
+    return count
+end
+print(inc(), inc(), inc())

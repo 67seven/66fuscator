@@ -28,7 +28,8 @@ local function prependPrologue(ch)
     local orig = ch.Instructions
     local newIns = {}
     for _, op in ipairs(prologueOps) do newIns[#newIns+1] = Instruction.new(ch, op) end
-    newIns[#newIns+1] = Instruction.new(ch, "PrepStackArgs")
+    newIns[#newIns+1] = Instruction.new(ch, "PrepVarargSize")  -- runs after PrepParams
+    newIns[#newIns+1] = Instruction.new(ch, "PrepStackArgs")   -- runs after PrepVarargSize
     for _, ins in ipairs(orig) do newIns[#newIns+1] = ins end
     ch.Instructions = newIns
     ch:UpdateMappings()
