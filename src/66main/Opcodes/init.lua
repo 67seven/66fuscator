@@ -15,6 +15,8 @@ Opcodes.Arith = dofile("src/66main/Opcodes/OpArith.lua")
 Opcodes.Eq = dofile("src/66main/Opcodes/OpEq.lua")
 Opcodes.Test = dofile("src/66main/Opcodes/OpTest.lua")
 Opcodes.For = dofile("src/66main/Opcodes/OpFor.lua")
+Opcodes.Le = dofile("src/66main/Opcodes/OpLe.lua")
+Opcodes.Unary = dofile("src/66main/Opcodes/OpUnary.lua")
 
 Opcodes.All = {}
 local function add(ns)
@@ -51,6 +53,8 @@ add(Opcodes.Arith)
 add(Opcodes.Eq)
 add(Opcodes.Test)
 add(Opcodes.For)
+add(Opcodes.Le)
+add(Opcodes.Unary)
 
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
