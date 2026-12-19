@@ -24,6 +24,7 @@ Opcodes.Closure = dofile("src/66main/Opcodes/OpClosure.lua")
 Opcodes.TailCall = dofile("src/66main/Opcodes/OpTailCall.lua")
 Opcodes.Close = dofile("src/66main/Opcodes/OpClose.lua")
 Opcodes.Custom = dofile("src/66main/Opcodes/OpCustom.lua")
+Opcodes.Reverse = dofile("src/66main/Opcodes/OpReverse.lua")
 
 Opcodes.All = {}
 local function add(ns)
@@ -51,6 +52,7 @@ add(Opcodes.Jmp); add(Opcodes.TForLoop); add(Opcodes.Lt); add(Opcodes.Arith)
 add(Opcodes.Eq); add(Opcodes.Test); add(Opcodes.For); add(Opcodes.Le)
 add(Opcodes.Unary); add(Opcodes.Table); add(Opcodes.Upval); add(Opcodes.VarArg)
 add(Opcodes.Closure); add(Opcodes.TailCall); add(Opcodes.Close); add(Opcodes.Custom)
+add(Opcodes.Reverse)
 
 Opcodes.Move = Opcodes.Core.Move
 Opcodes.MoveList = Opcodes.Core.MoveList
